@@ -13,13 +13,6 @@ func main() {
 	}
 	defer database.Close()
 
-	if err := database.Put([]byte("c3f4"), []byte("lissai")); err != nil {
-		panic(err)
-	}
-	if err := database.Put([]byte("key"), []byte("value")); err != nil {
-		panic(err)
-	}
-
 	if v, ok := database.Get([]byte("c3f4")); ok {
 		fmt.Printf("c3f4 -> %s\n", v)
 	}
