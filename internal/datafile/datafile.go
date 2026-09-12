@@ -45,6 +45,7 @@ func (datafile *DataFile) rebuildIndex() error {
 
 		keyL := binary.BigEndian.Uint32(header[0:4])
 		valL := binary.BigEndian.Uint32(header[4:8])
+		flag := FLAG(header[HEADER_SIZE-1])
 
 		payload := make([]byte, keyL+valL)
 
@@ -56,7 +57,12 @@ func (datafile *DataFile) rebuildIndex() error {
 		}
 
 		key := payload[0:keyL]
-		datafile.index[string(key)] = pos
+
+		if flag == FLAG_NORMAL {
+			datafile.index[string(key)] = pos
+		} else {
+			delete(datafile.index, string(key))
+		}
 
 		pos += int64(HEADER_SIZE) + int64(keyL) + int64(valL)
 	}

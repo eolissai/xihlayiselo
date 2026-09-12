@@ -11,7 +11,7 @@ func (datafile *DataFile) Put(key, value []byte) error {
 		return err
 	}
 
-	if _, err = datafile.file.Write(encodeRecord(key, value)); err != nil {
+	if _, err = datafile.file.Write(encodeRecord(key, value, FLAG_NORMAL)); err != nil {
 		return err
 	}
 
@@ -43,4 +43,23 @@ func (datafile *DataFile) Get(key []byte) ([]byte, bool) {
 	}
 
 	return payload[keyL:], true
+}
+
+func (datafile *DataFile) Delete(key []byte) ([]byte, error) {
+	value, success := datafile.Get(key)
+	if !success {
+		return nil, nil
+	}
+
+	if _, err := datafile.file.Seek(0, io.SeekEnd); err != nil {
+		return nil, err
+	}
+
+	if _, err := datafile.file.Write(encodeRecord(key, nil, FLAG_TOMBSTONE)); err != nil {
+		return nil, err
+	}
+
+	delete(datafile.index, string(key))
+
+	return value, nil
 }
