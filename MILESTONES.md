@@ -16,16 +16,16 @@ This is the classic **Bitcask**-style design (the same idea behind Riak's storag
 
 ## Key design decisions
 
-| Topic | Decision |
-| --- | --- |
-| Persistence | Append-only log file on disk; index rebuilt on open |
-| Concurrency | Single client; no locking needed for now |
-| Index structure | Go hash map (`map[string]int64`), key → record start offset |
-| Record format | `keyLen (4B) + valueLen (4B) + key + value` |
-| Length encoding | Fixed 4-byte `uint32`, big-endian |
-| Deletes | Tombstone records (Milestone 3) |
-| Checksums | Deferred (Milestone 5) |
-| Package layout | DB logic in `internal/`; CLI in `cmd/cli`; `pkg/` stays empty unless something genuinely needs exporting |
+| Topic           | Decision                                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| Persistence     | Append-only log file on disk; index rebuilt on open                                                      |
+| Concurrency     | Single client; no locking needed for now                                                                 |
+| Index structure | Go hash map (`map[string]int64`), key → record start offset                                              |
+| Record format   | `keyLen (4B) + valueLen (4B) + key + value`                                                              |
+| Length encoding | Fixed 4-byte `uint32`, big-endian                                                                        |
+| Deletes         | Tombstone records (Milestone 3)                                                                          |
+| Checksums       | Deferred (Milestone 5)                                                                                   |
+| Package layout  | DB logic in `internal/`; CLI in `cmd/cli`; `pkg/` stays empty unless something genuinely needs exporting |
 
 ### Why append-only
 
@@ -83,7 +83,7 @@ process stays open (recovery is Milestone 2).
 
 ## Milestone 4 — Compaction
 
-- [ ] Read the whole file, keep only the *latest* version of each key,
+- [ ] Read the whole file, keep only the _latest_ version of each key,
       skip deleted keys entirely
 - [ ] Write the result to a new file and swap; rebuild the index
 - [ ] Expose as a manual call first (e.g. `Compact()`) – auto-trigger optional later
@@ -103,6 +103,6 @@ process stays open (recovery is Milestone 2).
 
 ## Reading order / references
 
-- *Designing Data-Intensive Applications*, ch. 3 ("Storage and Retrieval") —
+- _Designing Data-Intensive Applications_, ch. 3 ("Storage and Retrieval") —
   the Bitcask and SSTable material is exactly this project.
 - Go stdlib: `encoding/binary`, `os`, `io` — no external dependencies.

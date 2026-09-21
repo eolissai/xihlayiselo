@@ -67,3 +67,64 @@ func (datafile *DataFile) rebuildIndex() error {
 		pos += int64(HEADER_SIZE) + int64(keyL) + int64(valL)
 	}
 }
+
+func (datafile *DataFile) Compact(path string) (*DataFile, error) {
+	newIndex := make(map[string]int64)
+	tempFile, err := os.CreateTemp(".", "compact-*.tmp")
+	if err != nil {
+		return nil, err
+	}
+
+	for key, offset := range datafile.index {
+		if _, err := datafile.file.Seek(offset, io.SeekStart); err != nil {
+			return nil, err
+		}
+
+		header := make([]byte, HEADER_SIZE)
+		if _, err := io.ReadFull(datafile.file, header); err != nil {
+			return nil, err
+		}
+
+		keyL := int(binary.BigEndian.Uint32(header[0:4]))
+		valL := int(binary.BigEndian.Uint32(header[4:8]))
+
+		payload := make([]byte, keyL+valL)
+		if _, err := io.ReadFull(datafile.file, payload); err != nil {
+			return nil, err
+		}
+
+		pos, err := tempFile.Seek(0, io.SeekEnd)
+		if err != nil {
+			return nil, err
+		}
+
+		if _, err := tempFile.Write(header); err != nil {
+			return nil, err
+		}
+
+		if _, err := tempFile.Write(payload); err != nil {
+			return nil, err
+		}
+
+		newIndex[string(key)] = pos
+	}
+
+	if err := tempFile.Close(); err != nil {
+		return nil, err
+	}
+
+	if err := datafile.file.Close(); err != nil {
+		return nil, err
+	}
+
+	if err := os.Rename(tempFile.Name(), path); err != nil {
+		return nil, err
+	}
+
+	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o644)
+	if err != nil {
+		return nil, err
+	}
+
+	return &DataFile{file: f, index: newIndex}, nil
+}

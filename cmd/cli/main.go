@@ -7,10 +7,14 @@ import (
 )
 
 func main() {
-	database, err := datafile.Open("database.eol")
+	path := "db.eol"
+	baseDatabase, err := datafile.Open(path)
 	if err != nil {
 		panic(err)
 	}
+
+	database, err := baseDatabase.Compact(path)
+	baseDatabase.Close()
 	defer database.Close()
 
 	if v, ok := database.Get([]byte("c3f4")); ok {
