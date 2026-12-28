@@ -3,11 +3,11 @@ package main
 import (
 	"fmt"
 
-	"github.com/eolissai/eol_hash_indexing/internal/datafile"
+	"github.com/eolissai/xihlayiselo/internal/datafile"
 )
 
 func main() {
-	path := "db.eol"
+	path := "db.xihlayiselo"
 	baseDatabase, err := datafile.Open(path)
 	if err != nil {
 		panic(err)

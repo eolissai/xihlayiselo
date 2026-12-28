@@ -1,4 +1,4 @@
-# eol_hash_indexing — Milestones
+# xihlayiselo — Milestones
 
 A learning-project: a simple persistent, hash-indexed key-value store written by hand in Go.
 

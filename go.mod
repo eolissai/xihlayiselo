@@ -1,3 +1,3 @@
-module github.com/eolissai/eol_hash_indexing
+module github.com/eolissai/xihlayiselo
 
 go 1.27.1
